@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MovementType {
+  RECEIVE
+  DISPENSE
+  WRITE_OFF
+}
+
+// The pharmacist. There is only one kind of account.
+model User {
+  id           Int             @id @default(autoincrement())
+  email        String          @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime        @default(now())
+  movements    StockMovement[]
+}
+
+model Medicine {
+  id           Int             @id @default(autoincrement())
+  name         String          @unique
+  unit         String
+  reorderLevel Int             @default(0)
+  createdAt    DateTime        @default(now())
+  batches      Batch[]
+  movements    StockMovement[]
+}
+
+// One delivery of one medicine, with its own expiry date
+model Batch {
+  id          Int             @id @default(autoincrement())
+  medicineId  Int
+  batchNumber String
+  quantity    Int
+  expiryDate  DateTime
+  receivedAt  DateTime        @default(now())
+  medicine    Medicine        @relation(fields: [medicineId], references: [id])
+  movements   StockMovement[]
+
+  @@unique([medicineId, batchNumber])
+  @@index([medicineId, expiryDate])
+}
+
+// The history. Rows are added, never changed or deleted.
+model StockMovement {
+  id         Int          @id @default(autoincrement())
+  type       MovementType
+  medicineId Int
+  batchId    Int
+  quantity   Int
+  reason     String?
+  userId     Int
+  createdAt  DateTime     @default(now())
+  medicine   Medicine     @relation(fields: [medicineId], references: [id])
+  batch      Batch        @relation(fields: [batchId], references: [id])
+  user       User         @relation(fields: [userId], references: [id])
+
+  @@index([medicineId])
+  @@index([batchId])
+}
