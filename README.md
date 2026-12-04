@@ -64,3 +64,7 @@ The service then applies the plan in one database transaction. The medicine's ro
 ## Limits
 
 Dawa Stock manages stock only. It gives no medical or dosage advice and makes no clinical decisions. It is a learning project, and a real deployment would have to meet the pharmacy regulations that apply, including controlled-medicine registers. The sample medicines and batches are invented.
+
+## First run
+
+On a brand-new install there is no account yet, so the app opens on the registration page. The first account created becomes the pharmacy's account and registration then closes, so from then on the app opens on the login page.

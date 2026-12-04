@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { apiRequest } from '../api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -13,16 +13,18 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [registrationOpen, setRegistrationOpen] = useState(false);
+  const [registrationOpen, setRegistrationOpen] = useState(null); // null while checking
 
-  // Only a brand-new install has registration open
+  // A brand-new install has no account yet, so registration is open
   useEffect(() => {
     apiRequest('/auth/status')
       .then((status) => setRegistrationOpen(status.registrationOpen))
-      .catch(() => {});
+      .catch(() => setRegistrationOpen(false)); // API unreachable: show the login form
   }, []);
 
   if (token) return <Navigate to="/" replace />;
+  if (registrationOpen === null) return <p className="state-message">Checking...</p>;
+  if (registrationOpen) return <Navigate to="/register" replace />;
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -82,12 +84,6 @@ export default function LoginPage() {
       <button type="submit" disabled={submitting}>
         {submitting ? 'Logging in...' : 'Log in'}
       </button>
-
-      {registrationOpen && (
-        <p className="muted">
-          First time here? <Link to="/register">Create the pharmacy account</Link>
-        </p>
-      )}
     </form>
   );
 }
