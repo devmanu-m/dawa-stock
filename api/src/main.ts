@@ -13,7 +13,7 @@ async function bootstrap() {
 
   app.enableCors();
 
-  const clientDist = join(process.cwd(), 'client', 'dist');
+  const clientDist = join(__dirname, '../../client/dist');
 
   // Serve the React frontend and its static assets.
   app.use(express.static(clientDist));
