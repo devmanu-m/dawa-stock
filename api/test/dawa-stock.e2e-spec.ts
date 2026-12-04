@@ -1,3 +1,4 @@
+import { jest } from '@jest/globals';
 import './setup-env';
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { Test } from '@nestjs/testing';

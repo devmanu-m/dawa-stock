@@ -1,8 +1,10 @@
 import { config, parse } from 'dotenv';
 import { existsSync, readFileSync } from 'fs';
-import { resolve } from 'path';
+import { dirname, resolve } from 'path';
+import { fileURLToPath } from 'url';
 
-const root = resolve(__dirname, '..');
+const currentFile = fileURLToPath(import.meta.url);
+const root = resolve(dirname(currentFile), '..');
 const testPath = resolve(root, '.env.test');
 
 if (!existsSync(testPath)) {
@@ -11,10 +13,14 @@ if (!existsSync(testPath)) {
 
 const testEnv = parse(readFileSync(testPath));
 const mainPath = resolve(root, '.env');
+
 if (existsSync(mainPath)) {
   const mainEnv = parse(readFileSync(mainPath));
+
   if (!testEnv.DATABASE_URL || mainEnv.DATABASE_URL === testEnv.DATABASE_URL) {
-    throw new Error('.env.test must point at a different database from .env. Refusing to run, because the tests delete data.');
+    throw new Error(
+      '.env.test must point at a different database from .env. Refusing to run, because the tests delete data.',
+    );
   }
 }
 
