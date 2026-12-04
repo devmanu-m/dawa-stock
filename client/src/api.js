@@ -1,5 +1,11 @@
-// The API address. client/.env can override it, otherwise the local API is used.
-export const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+
+// The API address.
+// In development, use the local NestJS API.
+// In production, use the same domain serving the frontend.
+// client/.env can override this setting.
+export const API_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? '' : 'http://localhost:3000');
 
 // One helper for every JSON request. It adds the JWT when one is given and
 // turns error responses into Error objects with a readable message.
@@ -28,13 +34,18 @@ export async function apiRequest(path, { method = 'GET', body, token } = {}) {
 
   if (!response.ok) {
     // An expired or invalid token logs the user out
-    if (response.status === 401 && token) window.dispatchEvent(new Event('auth:expired'));
+    if (response.status === 401 && token) {
+      window.dispatchEvent(new Event('auth:expired'));
+    }
+
     const message = Array.isArray(data?.message)
       ? data.message.join('. ')
       : data?.message || `Request failed (${response.status})`;
+
     const error = new Error(message);
     error.status = response.status;
     throw error;
   }
+
   return data;
 }
