@@ -68,3 +68,58 @@ Dawa Stock manages stock only. It gives no medical or dosage advice and makes no
 ## First run
 
 On a brand-new install there is no account yet, so the app opens on the registration page. The first account created becomes the pharmacy's account and registration then closes, so from then on the app opens on the login page.
+
+## Live deployment
+
+- **Live application:** https://dawa-stock.onrender.com
+- **API health check:** https://dawa-stock.onrender.com/health
+- **GitHub repository:** https://github.com/devmanu-m/dawa-stock
+
+The React frontend and NestJS backend are deployed together on Render. PostgreSQL is hosted on Neon.
+
+## Testing
+
+The backend includes unit tests and end-to-end (E2E) tests.
+
+Run the unit tests:
+
+    cd api
+    npm test -- --runInBand
+
+Run the E2E tests:
+
+    npm run test:e2e -- --runInBand
+
+Generate the unit-test coverage report:
+
+    npm run test:cov -- --runInBand
+
+The E2E test suite uses a separate test database configured through `api/.env.test`. Never point this file at the production database because the tests create and delete test records.
+
+### Verified test results
+
+- Unit tests: 14 passing across 2 test suites.
+- E2E tests: 18 passing across 1 test suite.
+- Total: 32 passing tests across 3 test suites.
+
+The tests cover FEFO dispensing, expiry handling, insufficient stock, concurrent dispensing, authentication, stock movements, write-offs and dashboard data.
+
+
+## Application screenshots
+
+### Login
+
+![Dawa Stock login screen](screenshots/login.png)
+
+### Dashboard
+
+![Dawa Stock dashboard](screenshots/dashboard.png)
+
+### Medicines and batches
+
+![Medicines and batches](screenshots/medicines.png)
+
+### Stock movement history
+
+![Stock movement history](screenshots/stock-history.png)
+
